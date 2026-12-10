@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#174d3e">
+  <meta name="description" content="Explora el catálogo de regalos, decoración y detalles especiales de Marthilu Exclusividades.">
+  <title>Marthilu Exclusividades | Catálogo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Marthilu Exclusividades, inicio">
+      <img src="images/logo.webp" alt="Logo Marthilu Exclusividades">
+      <span><strong>MARTHILU</strong><small>EXCLUSIVIDADES</small></span>
+    </a>
+    <div class="header-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Detalles que hacen especial cada momento</div>
+    <div class="header-actions">
+      <button class="order-button" id="open-cart-btn" type="button">
+        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>Mi pedido</span><b id="cart-count">0</b>
+      </button>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <section class="catalog-intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow"><span></span> CATÁLOGO MARTHILU</p>
+        <h1 id="page-title">Un detalle bonito<br>lo cambia todo.</h1>
+        <p class="intro-note">Encuentra ese regalo especial entre nuestras colecciones.</p>
+      </div>
+      <div class="intro-mark" aria-hidden="true"><i class="fa-solid fa-gift"></i></div>
+    </section>
+
+    <section class="catalog-shell" aria-label="Explorar catálogo">
+      <div class="catalog-tools">
+        <div class="view-tabs" role="group" aria-label="Vista del catálogo">
+          <button class="view-tab is-active" id="categories-tab" type="button"><i class="fa-solid fa-border-all" aria-hidden="true"></i> Colecciones</button>
+          <button class="view-tab" id="all-products-tab" type="button"><i class="fa-solid fa-list" aria-hidden="true"></i> Todos los productos</button>
+        </div>
+        <label class="search-box" for="search-input">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="search-input" type="search" placeholder="Buscar en todo el catálogo..." autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+      </div>
+      <p class="catalog-status" id="catalog-status" aria-live="polite"></p>
+
+      <section class="collection-grid" id="collection-grid" aria-label="Colecciones"></section>
+
+      <section class="products-section" id="products-section" hidden aria-labelledby="products-heading">
+        <div class="products-heading-row">
+          <div>
+            <button class="back-link" id="back-to-collections" type="button"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Colecciones</button>
+            <h2 id="products-heading">Todos los productos</h2>
+          </div>
+          <label class="sort-control" for="sort-select">Ordenar
+            <select id="sort-select">
+              <option value="featured">Destacados</option>
+              <option value="low-high">Precio: menor a mayor</option>
+              <option value="high-low">Precio: mayor a menor</option>
+              <option value="name">Nombre</option>
+            </select>
+          </label>
+        </div>
+        <div class="products-grid" id="products-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="#inicio">MARTHILU <span>EXCLUSIVIDADES</span></a>
+    <p>Regalos, detalles y momentos para recordar.</p>
+    <a class="whatsapp-link" href="https://wa.me/593992301548" target="_blank" rel="noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Escríbenos por WhatsApp</a>
+  </footer>
+
+  <div class="cart-modal" id="cart-modal" aria-hidden="true" inert>
+    <button class="cart-overlay" id="cart-overlay" type="button" aria-label="Cerrar pedido"></button>
+    <section class="cart-content" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <header class="cart-header">
+        <div><p class="eyebrow">MARTHILU</p><h2 id="cart-title">Tu pedido</h2></div>
+        <button class="close-cart" id="close-cart-btn" type="button" aria-label="Cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </header>
+      <div class="cart-body" id="cart-items"></div>
+      <footer class="cart-footer">
+        <div class="cart-total"><span>Total estimado</span><strong id="cart-total-price">$0.00</strong></div>
+        <button class="checkout-btn" id="checkout-btn" type="button"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Enviar pedido</button>
+      </footer>
+    </section>
+  </div>
+  <div class="gallery-modal" id="gallery-modal" aria-hidden="true" inert>
+    <button class="gallery-overlay" id="gallery-overlay" type="button" aria-label="Cerrar galería"></button>
+    <section class="gallery-dialog" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
+      <header class="gallery-header">
+        <div><p class="eyebrow" id="gallery-eyebrow">COLECCIÓN ROPA</p><h2 id="gallery-title">Blusas</h2></div>
+        <span class="gallery-position" id="gallery-position" aria-live="polite"></span>
+        <button class="gallery-close" id="gallery-close" type="button" aria-label="Cerrar galería"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </header>
+      <div class="gallery-stage">
+        <button class="gallery-arrow" id="gallery-previous" type="button" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        <img id="gallery-main-image" src="" alt="Blusa, foto 1">
+        <button class="gallery-arrow" id="gallery-next" type="button" aria-label="Foto siguiente"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="gallery-thumbnails" id="gallery-thumbnails" aria-label="Seleccionar fotografía"></div>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
