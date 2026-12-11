@@ -1396,3 +1396,19 @@ a {
   object-fit: contain;
   background: #fff;
 }
+
+/* Portada */
+html { scroll-behavior: smooth; }
+.catalog-intro { min-height: 240px; }
+#catalogo { scroll-margin-top: 90px; }
+.hero-btn {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 12px 24px;
+  border-radius: 6px;
+  background: #d9ad45;
+  color: #173d32;
+  font-weight: 700;
+  text-decoration: none;
+}
+.hero-btn:hover { background: #e8c266; }
