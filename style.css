@@ -1390,3 +1390,9 @@ a {
   .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .collection-grid .collection-copy > span { display: none; }
 }
+
+.collection-card[data-category="Regalos especiales"] .collection-cover,
+.collection-card[data-category="Hogar y decoración"] .collection-cover {
+  object-fit: contain;
+  background: #fff;
+}
