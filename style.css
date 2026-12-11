@@ -1379,3 +1379,14 @@ a {
     transition-duration: .01ms !important;
   }
 }
+/* Tarjetas de colección con foto */
+.collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.collection-grid[hidden] { display: none; }
+.collection-grid .collection-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 0 0 14px; overflow: hidden; text-align: left; }
+.collection-cover { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.collection-grid .collection-copy, .collection-grid .collection-meta { padding: 0 14px; }
+.collection-grid .collection-meta { margin-top: auto; justify-content: space-between; }
+@media (max-width: 760px) {
+  .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collection-grid .collection-copy > span { display: none; }
+}

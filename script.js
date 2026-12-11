@@ -95,8 +95,9 @@ function renderCollections() {
 
   collectionGrid.innerHTML = availableCollections.filter(collection => products.some(product => product.category === collection.name)).map((collection, index) => {
     const count = products.filter(product => product.category === collection.name).length;
+    const cover = products.find(product => product.category === collection.name);
     return `<button class="collection-card collection-card-${index + 1}" type="button" data-category="${collection.name}">
-      <span class="collection-icon"><i class="fa-solid ${collection.icon}" aria-hidden="true"></i></span>
+      <img class="collection-cover" src="${cover.image}" alt="" loading="lazy">
       <span class="collection-copy"><strong>${collection.name}</strong><span>${collection.description}</span></span>
       <span class="collection-meta"><span>${count} ${count === 1 ? "producto" : "productos"}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
     </button>`;
