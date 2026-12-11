@@ -1412,3 +1412,11 @@ html { scroll-behavior: smooth; }
   text-decoration: none;
 }
 .hero-btn:hover { background: #e8c266; }
+
+/* Identidad Marthilu */
+:root { --coral: #b58a2a; }
+.site-header { background: #eaf5ee; }
+.brand img { width: 62px; height: 62px; border: 2px solid var(--gold); }
+.site-footer { background: #dcece3; }
+.site-footer p, .site-footer p a { color: var(--green-dark); }
+.site-footer p a { font-weight: 700; }
