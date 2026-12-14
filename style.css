@@ -1420,3 +1420,11 @@ html { scroll-behavior: smooth; }
 .site-footer { background: #dcece3; }
 .site-footer p, .site-footer p a { color: var(--green-dark); }
 .site-footer p a { font-weight: 700; }
+
+/* Pie de página */
+.footer-info { display: grid; gap: 6px; }
+.footer-links { display: grid; gap: 10px; justify-items: start; }
+.footer-social { display: flex; gap: 14px; font-size: 1.5rem; }
+.site-footer a { color: var(--green-dark); }
+.footer-social a:hover, .site-footer a:hover { color: var(--gold); }
+.site-footer i { margin-right: 4px; }
