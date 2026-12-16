@@ -1,42 +1,61 @@
-const products = [
-  {
-    id: 9,
-    name: "Blusas",
-    category: "Ropa",
-    price: 25,
-    image: "images/blusas/blusa-01.webp",
-    gallery: [1, 3, 4, 5, 6, 7, 8].map(index => `images/blusas/blusa-${String(index).padStart(2, "0")}.webp`)
-  },
-  {
-    id: 10,
-    name: "Carteras",
-    category: "Carteras",
-    price: null,
-    image: "images/carteras/cartera-01.webp",
-    gallery: Array.from({ length: 9 }, (_, index) => `images/carteras/cartera-${String(index + 1).padStart(2, "0")}.webp`)
-  },
-  {
-    id: 11,
-    name: "Set facial BIOAQUA Rose Hyaluronic Acid",
-    category: "Cuidado personal",
-    price: null,
-    image: "images/productos/set-bioaqua.webp"
-  },
-  { id: 12, name: "Audífonos Gamer Bluetooth 5.1 Inalámbricos con Cancelación", category: "Tecnología", price: null, image: "images/tecnologia/audifonos-gamer-cancelacion.webp" },
-  { id: 13, name: "Audífonos Inalámbricos XO-G38", category: "Tecnología", price: null, image: "images/tecnologia/audifonos-xo-g38.webp" },
-  { id: 14, name: "Audífonos de Diadema Bluetooth estilo AirPods Max", category: "Tecnología", price: null, image: "images/tecnologia/audifonos-diadema-airpods-max.webp" },
-  { id: 15, name: "Cable económico Tipo C para iPhone V8", category: "Tecnología", price: null, image: "images/tecnologia/cable-tipo-c-ip-v8.webp" },
-  { id: 16, name: "Cargador completo para Apple Tipo C 30W", category: "Tecnología", price: null, image: "images/tecnologia/cargador-apple-tipo-c-30w.webp" },
-  { id: 17, name: "Caja de 7 Esferas del Dragón", category: "Regalos especiales", price: null, image: "images/tecnologia/esferas-dragon-ball-z.webp" },
-  { id: 18, name: "Humidificador difusor con luz LED efecto llama", category: "Hogar y decoración", price: null, image: "images/tecnologia/humidificador-efecto-llama.webp" },
-  { id: 19, name: "Humidificador tipo jarrón LED de 7 colores", category: "Hogar y decoración", price: null, image: "images/tecnologia/humidificador-jarron-led.webp" },
-  { id: 20, name: "Lámpara Parlante Saturno", category: "Tecnología", price: null, image: "images/tecnologia/lampara-parlante-saturno.webp" },
-  { id: 21, name: "Mini Parlante Bluetooth TWS Mostaza", category: "Tecnología", price: null, image: "images/tecnologia/mini-parlante-tws-mostaza.webp" },
-  { id: 22, name: "Parlante T&G 657 Bluetooth iluminado RGB", category: "Tecnología", price: null, image: "images/tecnologia/parlante-tg-657-rgb.webp" },
-  { id: 23, name: "Parlantes T&G TG619 Bluetooth V5.0", category: "Tecnología", price: null, image: "images/tecnologia/parlantes-tg-tg619.webp" },
-  { id: 24, name: "Audífonos XO BE49 plegables Bluetooth ANC", category: "Tecnología", price: null, image: "images/tecnologia/audifonos-xo-be49-anc.webp" },
-  { id: 25, name: "Luz nocturna XO Space", category: "Hogar y decoración", price: null, image: "images/tecnologia/luz-nocturna-xo-space.webp" }
-];
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vShGJ3eJN5tpmt4EgjK-fLy40ybjkE_d4fs2MfOhKJFRRpYg0TbA4g5MI_T7NrOWHaw6baAG-IQhHFA/pub?output=csv";
+const BACKUP_CSV_URL = "productos-respaldo.csv";
+let products = [];
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (char === '"') quoted = false;
+      else cell += char;
+    } else if (char === '"') quoted = true;
+    else if (char === ",") { row.push(cell); cell = ""; }
+    else if (char === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (char !== "\r") cell += char;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function rowsToProducts(rows) {
+  const clean = value => String(value || "").replace(/[<>"]/g, "").trim();
+  const header = rows[0].map(name => clean(name).replace(/^\uFEFF/, "").toLowerCase());
+  return rows.slice(1).map(cells => {
+    const row = Object.fromEntries(header.map((name, index) => [name, cells[index]]));
+    const rawPrice = clean(row.precio).replace("$", "").replace(",", ".");
+    const extras = clean(row.fotos_extra).split("|").map(item => item.trim()).filter(Boolean);
+    const product = {
+      id: clean(row.codigo),
+      name: clean(row.nombre),
+      category: clean(row.categoria),
+      price: rawPrice !== "" && !Number.isNaN(Number(rawPrice)) ? Number(rawPrice) : null,
+      image: clean(row.foto),
+      soldOut: ["si", "sí", "x", "1", "true"].includes(clean(row.agotado).toLowerCase())
+    };
+    if (extras.length) product.gallery = [product.image, ...extras];
+    return product;
+  }).filter(product => product.id && product.name && product.category && product.image && !product.soldOut);
+}
+
+async function fetchProducts(url) {
+  const response = await fetch(url, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`Error ${response.status}`);
+  const loaded = rowsToProducts(parseCSV(await response.text()));
+  if (loaded.length === 0) throw new Error("La hoja no tiene productos");
+  return loaded;
+}
+
+async function loadProducts() {
+  try {
+    return { items: await fetchProducts(SHEET_CSV_URL), backup: false };
+  } catch (error) {
+    console.warn("No se pudo leer la hoja de Google, se usa el respaldo.", error);
+    return { items: await fetchProducts(BACKUP_CSV_URL), backup: true };
+  }
+}
 
 const collections = [
   { name: "Regalos especiales", icon: "fa-gift", description: "Sorpresas pensadas para celebrar y compartir." },
@@ -70,15 +89,17 @@ let cart = [];
 let activeGallery = null;
 let activeGalleryIndex = 0;
 
-try {
-  const savedCart = JSON.parse(localStorage.getItem("marthilu-cart") || "[]");
-  if (Array.isArray(savedCart)) {
-    cart = savedCart
-      .filter(item => products.some(product => product.id === item.id) && Number(item.quantity) > 0)
-      .map(item => ({ ...products.find(product => product.id === item.id), quantity: Number(item.quantity) }));
+function restoreCart() {
+  try {
+    const savedCart = JSON.parse(localStorage.getItem("marthilu-cart") || "[]");
+    if (Array.isArray(savedCart)) {
+      cart = savedCart
+        .filter(item => products.some(product => product.id === item.id) && Number(item.quantity) > 0)
+        .map(item => ({ ...products.find(product => product.id === item.id), quantity: Number(item.quantity) }));
+    }
+  } catch {
+    cart = [];
   }
-} catch {
-  cart = [];
 }
 
 function formatPrice(price) {
@@ -292,12 +313,12 @@ sortSelect.addEventListener("change", renderProducts);
 productsGrid.addEventListener("click", event => {
   const galleryButton = event.target.closest("[data-open-gallery]");
   if (galleryButton) {
-    openGallery(Number(galleryButton.dataset.openGallery));
+    openGallery(galleryButton.dataset.openGallery);
     return;
   }
   const inquiryButton = event.target.closest("[data-inquire-product]");
   if (inquiryButton) {
-    const product = products.find(item => item.id === Number(inquiryButton.dataset.inquireProduct));
+    const product = products.find(item => item.id === inquiryButton.dataset.inquireProduct);
     if (product) {
       const message = `Hola Marthilu Exclusividades, quisiera consultar el precio de ${product.name}.`;
       window.open(`https://wa.me/593992301548?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
@@ -306,7 +327,7 @@ productsGrid.addEventListener("click", event => {
   }
   const button = event.target.closest("[data-add-product]");
   if (!button) return;
-  const product = products.find(item => item.id === Number(button.dataset.addProduct));
+  const product = products.find(item => item.id === button.dataset.addProduct);
   if (!product) return;
   const existingItem = cart.find(item => item.id === product.id);
   if (existingItem) existingItem.quantity += 1;
@@ -318,14 +339,14 @@ productsGrid.addEventListener("click", event => {
 cartItemsContainer.addEventListener("click", event => {
   const change = event.target.closest("[data-change]");
   if (change) {
-    const item = cart.find(product => product.id === Number(change.dataset.id));
+    const item = cart.find(product => product.id === change.dataset.id);
     if (item) item.quantity = Math.max(1, item.quantity + Number(change.dataset.change));
     updateCart();
     return;
   }
   const button = event.target.closest("[data-remove-product]");
   if (!button) return;
-  cart = cart.filter(item => item.id !== Number(button.dataset.removeProduct));
+  cart = cart.filter(item => item.id !== button.dataset.removeProduct);
   updateCart();
 });
 
@@ -358,6 +379,20 @@ document.getElementById("checkout-btn").addEventListener("click", () => {
   window.open(`https://wa.me/593992301548?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
 });
 
-renderCollections();
-updateCart();
-updateView();
+async function startCatalog() {
+  catalogStatus.textContent = "Cargando catálogo...";
+  try {
+    const { items, backup } = await loadProducts();
+    products = items;
+    restoreCart();
+    renderCollections();
+    updateCart();
+    updateView();
+    if (backup) catalogStatus.textContent += " (versión guardada: puede no estar actualizada)";
+  } catch (error) {
+    console.error(error);
+    catalogStatus.textContent = "No pudimos cargar el catálogo. Escríbenos por WhatsApp y te ayudamos.";
+  }
+}
+
+startCatalog();
